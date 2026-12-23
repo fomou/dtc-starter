@@ -43,6 +43,9 @@ yarn-error.log*
 .turbo
 .vscode
 
+# Docker
+.docker
+
 # vercel
 .vercel
 
@@ -55,3 +58,6 @@ yarn-error.log*
 ehthumbs.db
 Thumbs.db
 **/.DS_Store
+
+# Next.js generated agent files from next dev
+apps/storefront/AGENTS.md
