@@ -140,6 +140,34 @@ You can also start both the backend and storefront from the root:
 pnpm dev
 ```
 
+### Docker
+
+Docker Compose runs PostgreSQL, Redis, the Medusa backend, and the storefront. From the repo root:
+
+```bash
+pnpm docker:up
+```
+
+The first start migrates and seeds the database, creates a local admin user (`admin@test.com` / `supersecret`), and writes the publishable API key for the storefront. Then open:
+
+- Storefront: `http://localhost:8000`
+- Admin: `http://localhost:9000/app`
+- Backend health: `http://localhost:9000/health`
+
+Stop the stack with `pnpm docker:down`. Database data stays in the `postgres-data` volume.
+
+`NEXT_PUBLIC_MEDUSA_BACKEND_URL` stays `http://localhost:9000` so the browser can reach Medusa. Server-side storefront requests use `MEDUSA_BACKEND_URL`, which Compose sets to `http://backend:9000`.
+
+The Next.js production build prerenders pages from the Medusa API, so build the storefront image only after the backend is up:
+
+```bash
+export JWT_SECRET=replace-me
+export COOKIE_SECRET=replace-me
+docker compose -f compose.prod.yaml up --build -d postgres redis backend
+export NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_...
+docker compose -f compose.prod.yaml up --build -d storefront
+```
+
 ## Project Structure
 
 ```text
@@ -173,7 +201,8 @@ The storefront is configured via environment variables in `apps/storefront/.env.
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Publishable API key from your Medusa backend | — |
-| `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | URL of your Medusa backend | `http://localhost:9000` |
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | URL of your Medusa backend, used by the browser | `http://localhost:9000` |
+| `MEDUSA_BACKEND_URL` | Optional server-side Medusa URL. Docker Compose sets this to the backend service name | `NEXT_PUBLIC_MEDUSA_BACKEND_URL` |
 | `NEXT_PUBLIC_DEFAULT_REGION` | Default region country code | `dk` |
 | `NEXT_PUBLIC_BASE_URL` | Base URL of the storefront | `https://localhost:8000` |
 | `NEXT_PUBLIC_STRIPE_KEY` | Stripe publishable key (optional) | — |
