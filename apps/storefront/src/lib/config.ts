@@ -1,12 +1,15 @@
 import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
-// Defaults to standard port for Medusa server
-let MEDUSA_BACKEND_URL = "http://localhost:9000"
+// Browser requests use the public URL. Server-side requests can use an
+// internal URL, which Docker Compose sets to the backend service name.
+const publicBackendUrl =
+  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000"
 
-if (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL) {
-  MEDUSA_BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
-}
+const MEDUSA_BACKEND_URL =
+  typeof window === "undefined" && process.env.MEDUSA_BACKEND_URL
+    ? process.env.MEDUSA_BACKEND_URL
+    : publicBackendUrl
 
 export const sdk = new Medusa({
   baseUrl: MEDUSA_BACKEND_URL,
