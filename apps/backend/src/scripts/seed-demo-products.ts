@@ -47,17 +47,17 @@ function makeRandom(seed: number) {
 }
 
 const ADJECTIVES = [
-  'Vintage', 'Classic', 'Relaxed', 'Tailored', 'Oversized',
-  'Everyday', 'Heritage', 'Essential', 'Cropped', 'Lightweight',
+  'Everyday', 'Soft', 'Lightweight', 'Classic', 'Relaxed',
+  'Essential', 'Breathable', 'Tailored', 'Fresh', 'Gentle',
 ]
-const MATERIALS = ['Cotton', 'Linen', 'Merino', 'Denim', 'Fleece', 'Twill']
+const MATERIALS = ['Cotton', 'Linen', 'Shea', 'Twill', 'Silk', 'Cream']
 const TYPES = [
-  'Tee', 'Hoodie', 'Sweatshirt', 'Shorts', 'Joggers',
-  'Overshirt', 'Cap', 'Socks', 'Tote', 'Beanie',
+  'Tee', 'Shirt', 'Dress', 'Shorts', 'Wrap Top',
+  'Body Butter', 'Face Cream', 'Lotion', 'Lip Balm', 'Kids Tee',
 ]
 
-const COLLECTIONS = ['Summer Essentials', 'Winter Layers', 'Everyday Basics', 'Limited Run']
-const TAGS = ['sale', 'new-arrival', 'organic', 'unisex', 'bestseller', 'last-chance']
+const COLLECTIONS = ['Cosmetics', 'Men', 'Women', 'Kids']
+const TAGS = ['sale', 'new-arrival', 'shea', 'cotton', 'bestseller', 'last-chance']
 
 /**
  * Extra shared options, so the store page's option facet shows more than the
@@ -280,13 +280,16 @@ export default async function seedDemoProducts({ container }: ExecArgs) {
     const chosenTags = pickSome(allTags, 3)
     const chosenCategories = pickSome(categories, 2)
     const thumbnail = pick(IMAGES)
-    const basePrice = 10 + Math.floor(random() * 90)
+    const usesXof = currencyCodes.includes('xof')
+    const basePrice = usesXof
+      ? 5000 + Math.floor(random() * 25000)
+      : 10 + Math.floor(random() * 90)
 
     products.push({
       title,
       handle,
       subtitle: `${type} — demo data`,
-      description: `A ${title.toLowerCase()} generated to fill out the demo catalogue. Not a real product.`,
+      description: `An Arvida ${title.toLowerCase()} generated to fill out the demo catalogue. Not a real product.`,
       status: ProductStatus.PUBLISHED,
       thumbnail,
       images: [{ url: thumbnail }],

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Arvida glow face cream">
+  <rect width="800" height="1000" fill="#f7f1ea"/>
+  <rect x="270" y="250" width="260" height="420" rx="130" fill="#e8cfc0"/>
+  <rect x="300" y="200" width="200" height="80" rx="20" fill="#b76e79"/>
+  <circle cx="400" cy="470" r="70" fill="#fff8f4"/>
+  <text x="400" y="482" text-anchor="middle" font-family="Georgia, serif" font-size="32" fill="#7a3e48">Arvida</text>
+</svg>
