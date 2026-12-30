@@ -26,8 +26,11 @@ export default async function ShippingPage(props: {
       {current ? (
         <>
           <p>
-            Orders to {countryCode.toUpperCase()} ship with the following rates
-            and delivery times.
+            Orders to{" "}
+            {countryCode.toLowerCase() === "ci"
+              ? "Côte d'Ivoire"
+              : countryCode.toUpperCase()}{" "}
+            ship with the following rates and delivery times.
           </p>
           <ShippingSummary policies={current} currencyCode={currencyCode} />
           <p className="text-ui-fg-subtle">
