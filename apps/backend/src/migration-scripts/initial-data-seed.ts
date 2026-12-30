@@ -1,11 +1,11 @@
-import { MedusaContainer } from "@medusajs/framework";
-import { DEFAULT_REGION_STORE_POLICIES } from "../lib/region-store-policies";
+import { MedusaContainer } from "@medusajs/framework"
+import { DEFAULT_REGION_STORE_POLICIES } from "../lib/region-store-policies"
 import {
   ContainerRegistrationKeys,
   ModuleRegistrationName,
   Modules,
   ProductStatus,
-} from "@medusajs/framework/utils";
+} from "@medusajs/framework/utils"
 import {
   createApiKeysWorkflow,
   createCollectionsWorkflow,
@@ -16,41 +16,46 @@ import {
   createRegionsWorkflow,
   createSalesChannelsWorkflow,
   createShippingOptionsWorkflow,
-  createShippingProfilesWorkflow,
   createStockLocationsWorkflow,
   createStoresWorkflow,
   createTaxRegionsWorkflow,
   linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
-} from "@medusajs/medusa/core-flows";
+} from "@medusajs/medusa/core-flows"
+
+const STORE_NAME = "Arvida"
+const CURRENCY = "xof"
+const COUNTRY = "ci"
+const STANDARD_SHIPPING = 2500
+const EXPRESS_SHIPPING = 5000
 
 export default async function initial_data_seed({
   container,
 }: {
-  container: MedusaContainer;
+  container: MedusaContainer
 }) {
-  const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
-  const link = container.resolve(ContainerRegistrationKeys.LINK);
-  const query = container.resolve(ContainerRegistrationKeys.QUERY);
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const link = container.resolve(ContainerRegistrationKeys.LINK)
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillmentModuleService = container.resolve(
     ModuleRegistrationName.FULFILLMENT
-  );
+  )
 
-  const countries = ["gb", "de", "dk", "se", "fr", "es", "it"];
+  const countries = [COUNTRY]
 
-  logger.info("Seeding store data...");
+  logger.info("Seeding store data...")
   const {
     result: [defaultSalesChannel],
   } = await createSalesChannelsWorkflow(container).run({
     input: {
       salesChannelsData: [
         {
-          name: "Default Sales Channel",
-          description: "Created by Medusa",
+          name: `${STORE_NAME} Online Store`,
+          description: `${STORE_NAME} cosmetics and clothing for Côte d'Ivoire`,
         },
       ],
     },
-  });
+  })
 
   const {
     result: [publishableApiKey],
@@ -58,88 +63,82 @@ export default async function initial_data_seed({
     input: {
       api_keys: [
         {
-          title: "Default Publishable API Key",
+          title: `${STORE_NAME} Publishable API Key`,
           type: "publishable",
           created_by: "",
         },
       ],
     },
-  });
+  })
 
   await linkSalesChannelsToApiKeyWorkflow(container).run({
     input: {
       id: publishableApiKey.id,
       add: [defaultSalesChannel.id],
     },
-  });
+  })
 
-  const {
-    result: [store],
-  } = await createStoresWorkflow(container).run({
+  await createStoresWorkflow(container).run({
     input: {
       stores: [
         {
-          name: "Default Store",
+          name: STORE_NAME,
           supported_currencies: [
             {
-              currency_code: "eur",
+              currency_code: CURRENCY,
               is_default: true,
-            },
-            {
-              currency_code: "usd",
-              is_default: false,
             },
           ],
           default_sales_channel_id: defaultSalesChannel.id,
         },
       ],
     },
-  });
+  })
 
-  logger.info("Seeding region data...");
+  logger.info("Seeding region data...")
   const { result: regionResult } = await createRegionsWorkflow(container).run({
     input: {
       regions: [
         {
-          name: "Europe",
-          currency_code: "eur",
+          name: "Côte d'Ivoire",
+          currency_code: CURRENCY,
           countries,
           payment_providers: ["pp_system_default"],
           metadata: DEFAULT_REGION_STORE_POLICIES,
         },
       ],
     },
-  });
-  const region = regionResult[0];
-  logger.info("Finished seeding regions.");
+  })
+  const region = regionResult[0]
+  logger.info("Finished seeding regions.")
 
-  logger.info("Seeding tax regions...");
+  logger.info("Seeding tax regions...")
   await createTaxRegionsWorkflow(container).run({
     input: countries.map((country_code) => ({
       country_code,
       provider_id: "tp_system",
     })),
-  });
-  logger.info("Finished seeding tax regions.");
+  })
+  logger.info("Finished seeding tax regions.")
 
-  logger.info("Seeding stock location data...");
+  logger.info("Seeding stock location data...")
   const { result: stockLocationResult } = await createStockLocationsWorkflow(
     container
   ).run({
     input: {
       locations: [
         {
-          name: "European Warehouse",
+          name: "Abidjan Warehouse",
           address: {
-            city: "Copenhagen",
-            country_code: "DK",
+            city: "Abidjan",
+            country_code: "CI",
             address_1: "",
           },
         },
       ],
     },
-  });
-  const stockLocation = stockLocationResult[0];
+  })
+  const stockLocation = stockLocationResult[0]
 
   await link.create({
     [Modules.STOCK_LOCATION]: {
@@ -148,55 +147,30 @@ export default async function initial_data_seed({
     [Modules.FULFILLMENT]: {
       fulfillment_provider_id: "manual_manual",
     },
-  });
+  })
 
-  logger.info("Seeding fulfillment data...");
-  // This is created by a migration script in core.
+  logger.info("Seeding fulfillment data...")
   const { data: shippingProfileResult } = await query.graph({
     entity: "shipping_profile",
     fields: ["id"],
-  });
-  const shippingProfile = shippingProfileResult[0];
+  })
+  const shippingProfile = shippingProfileResult[0]
 
   const fulfillmentSet = await fulfillmentModuleService.createFulfillmentSets({
-    name: "European Warehouse delivery",
+    name: "Abidjan Warehouse delivery",
     type: "shipping",
     service_zones: [
       {
-        name: "Europe",
+        name: "Côte d'Ivoire",
         geo_zones: [
           {
-            country_code: "gb",
-            type: "country",
-          },
-          {
-            country_code: "de",
-            type: "country",
-          },
-          {
-            country_code: "dk",
-            type: "country",
-          },
-          {
-            country_code: "se",
-            type: "country",
-          },
-          {
-            country_code: "fr",
-            type: "country",
-          },
-          {
-            country_code: "es",
-            type: "country",
-          },
-          {
-            country_code: "it",
+            country_code: COUNTRY,
             type: "country",
           },
         ],
       },
     ],
-  });
+  })
 
   await link.create({
     [Modules.STOCK_LOCATION]: {
@@ -205,7 +179,7 @@ export default async function initial_data_seed({
     [Modules.FULFILLMENT]: {
       fulfillment_set_id: fulfillmentSet.id,
     },
-  });
+  })
 
   await createShippingOptionsWorkflow(container).run({
     input: [
@@ -217,21 +191,17 @@ export default async function initial_data_seed({
         shipping_profile_id: shippingProfile.id,
         type: {
           label: "Standard",
-          description: "Ship in 2-3 days.",
+          description: "Delivery in 2-3 days across Côte d'Ivoire.",
           code: "standard",
         },
         prices: [
           {
-            currency_code: "usd",
-            amount: 10,
-          },
-          {
-            currency_code: "eur",
-            amount: 10,
+            currency_code: CURRENCY,
+            amount: STANDARD_SHIPPING,
           },
           {
             region_id: region.id,
-            amount: 10,
+            amount: STANDARD_SHIPPING,
           },
         ],
         rules: [
@@ -255,21 +225,17 @@ export default async function initial_data_seed({
         shipping_profile_id: shippingProfile.id,
         type: {
           label: "Express",
-          description: "Ship in 24 hours.",
+          description: "Next-day delivery in Abidjan.",
           code: "express",
         },
         prices: [
           {
-            currency_code: "usd",
-            amount: 10,
-          },
-          {
-            currency_code: "eur",
-            amount: 10,
+            currency_code: CURRENCY,
+            amount: EXPRESS_SHIPPING,
           },
           {
             region_id: region.id,
-            amount: 10,
+            amount: EXPRESS_SHIPPING,
           },
         ],
         rules: [
@@ -286,18 +252,18 @@ export default async function initial_data_seed({
         ],
       },
     ],
-  });
-  logger.info("Finished seeding fulfillment data.");
+  })
+  logger.info("Finished seeding fulfillment data.")
 
   await linkSalesChannelsToStockLocationWorkflow(container).run({
     input: {
       id: stockLocation.id,
       add: [defaultSalesChannel.id],
     },
-  });
-  logger.info("Finished seeding stock location data.");
+  })
+  logger.info("Finished seeding stock location data.")
 
-  logger.info("Seeding product data...");
+  logger.info("Seeding product data...")
 
   const { result: categoryResult } = await createProductCategoriesWorkflow(
     container
@@ -305,24 +271,46 @@ export default async function initial_data_seed({
     input: {
       product_categories: [
         {
-          name: "Shirts",
+          name: "Cosmetics",
+          handle: "cosmetics",
           is_active: true,
         },
         {
-          name: "Sweatshirts",
+          name: "Men",
+          handle: "men",
           is_active: true,
         },
         {
-          name: "Pants",
+          name: "Women",
+          handle: "women",
           is_active: true,
         },
         {
-          name: "Merch",
+          name: "Kids",
+          handle: "kids",
           is_active: true,
         },
       ],
     },
-  });
+  })
+
+  const { result: collectionResult } = await createCollectionsWorkflow(
+    container
+  ).run({
+    input: {
+      collections: [
+        { title: "Cosmetics", handle: "cosmetics" },
+        { title: "Men", handle: "men" },
+        { title: "Women", handle: "women" },
+        { title: "Kids", handle: "kids" },
+      ],
+    },
+  })
+
+  const categoryId = (name: string) =>
+    categoryResult.find((cat) => cat.name === name)!.id
+  const collectionId = (title: string) =>
+    collectionResult.find((collection) => collection.title === title)!.id
 
   const { result: productOptionsResult } = await createProductOptionsWorkflow(
     container
@@ -334,498 +322,256 @@ export default async function initial_data_seed({
           values: ["S", "M", "L", "XL"],
         },
         {
-          title: "Color",
-          values: ["Black", "White"],
+          title: "Kids Size",
+          values: ["4", "6", "8", "10"],
+        },
+        {
+          title: "Volume",
+          values: ["50 ml", "100 ml"],
         },
       ],
     },
-  });
-  const sizeOption = productOptionsResult.find((o) => o.title === "Size")!;
-  const colorOption = productOptionsResult.find((o) => o.title === "Color")!;
+  })
+  const optionId = (title: string) =>
+    productOptionsResult.find((option) => option.title === title)!.id
+
+  const xofPrice = (amount: number) => [
+    {
+      amount,
+      currency_code: CURRENCY,
+    },
+  ]
+
+  const clothingVariants = (
+    skuPrefix: string,
+    sizes: string[],
+    colors: string[],
+    amount: number,
+    sizeOption: string
+  ) =>
+    sizes.flatMap((size) =>
+      colors.map((color) => ({
+        title: `${size} / ${color}`,
+        sku: `${skuPrefix}-${size}-${color}`.toUpperCase().replace(/\s+/g, "-"),
+        options: {
+          [sizeOption]: size,
+          Color: color,
+        },
+        prices: xofPrice(amount),
+      }))
+    )
+
+  const volumeVariants = (skuPrefix: string, amount50: number, amount100: number) => [
+    {
+      title: "50 ml",
+      sku: `${skuPrefix}-50ML`,
+      options: { Volume: "50 ml" },
+      prices: xofPrice(amount50),
+    },
+    {
+      title: "100 ml",
+      sku: `${skuPrefix}-100ML`,
+      options: { Volume: "100 ml" },
+      prices: xofPrice(amount100),
+    },
+  ]
 
   await createProductsWorkflow(container).run({
     input: {
       products: [
         {
-          title: "Medusa T-Shirt",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Shirts")!.id,
-          ],
+          title: "Arvida Shea Body Butter",
+          category_ids: [categoryId("Cosmetics")],
+          collection_id: collectionId("Cosmetics"),
           description:
-            "Reimagine the feeling of a classic T-shirt. With our cotton T-shirts, everyday essentials no longer have to be ordinary.",
-          handle: "t-shirt",
-          weight: 400,
+            "Rich shea body butter made for daily moisture in Côte d'Ivoire's climate. Softens skin without a heavy residue.",
+          handle: "shea-body-butter",
+          weight: 180,
           status: ProductStatus.PUBLISHED,
           shipping_profile_id: shippingProfile.id,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/tee-black-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/tee-black-back.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/tee-white-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/tee-white-back.png",
-            },
-          ],
+          images: [{ url: "/images/arvida/shea-body-butter.svg" }],
+          thumbnail: "/images/arvida/shea-body-butter.svg",
+          options: [{ id: optionId("Volume") }],
+          variants: volumeVariants("ARV-SHEA", 8500, 14500),
+          sales_channels: [{ id: defaultSalesChannel.id }],
+        },
+        {
+          title: "Arvida Glow Face Cream",
+          category_ids: [categoryId("Cosmetics")],
+          collection_id: collectionId("Cosmetics"),
+          description:
+            "Lightweight face cream with a soft finish for morning and evening routines.",
+          handle: "glow-face-cream",
+          weight: 120,
+          status: ProductStatus.PUBLISHED,
+          shipping_profile_id: shippingProfile.id,
+          images: [{ url: "/images/arvida/glow-face-cream.svg" }],
+          thumbnail: "/images/arvida/glow-face-cream.svg",
+          options: [{ id: optionId("Volume") }],
+          variants: volumeVariants("ARV-GLOW", 12000, 19500),
+          sales_channels: [{ id: defaultSalesChannel.id }],
+        },
+        {
+          title: "Arvida Men's Cotton Shirt",
+          category_ids: [categoryId("Men")],
+          collection_id: collectionId("Men"),
+          description:
+            "Breathable cotton shirt cut for everyday wear. Easy to dress up or keep casual.",
+          handle: "mens-cotton-shirt",
+          weight: 280,
+          status: ProductStatus.PUBLISHED,
+          shipping_profile_id: shippingProfile.id,
+          images: [{ url: "/images/arvida/mens-cotton-shirt.svg" }],
+          thumbnail: "/images/arvida/mens-cotton-shirt.svg",
           options: [
-            { id: sizeOption.id },
-            { id: colorOption.id },
+            { id: optionId("Size") },
+            { title: "Color", values: ["Black", "White"] },
           ],
-          variants: [
-            {
-              title: "S / Black",
-              sku: "SHIRT-S-BLACK",
-              options: {
-                Size: "S",
-                Color: "Black",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "S / White",
-              sku: "SHIRT-S-WHITE",
-              options: {
-                Size: "S",
-                Color: "White",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "M / Black",
-              sku: "SHIRT-M-BLACK",
-              options: {
-                Size: "M",
-                Color: "Black",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "M / White",
-              sku: "SHIRT-M-WHITE",
-              options: {
-                Size: "M",
-                Color: "White",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "L / Black",
-              sku: "SHIRT-L-BLACK",
-              options: {
-                Size: "L",
-                Color: "Black",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "L / White",
-              sku: "SHIRT-L-WHITE",
-              options: {
-                Size: "L",
-                Color: "White",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "XL / Black",
-              sku: "SHIRT-XL-BLACK",
-              options: {
-                Size: "XL",
-                Color: "Black",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "XL / White",
-              sku: "SHIRT-XL-WHITE",
-              options: {
-                Size: "XL",
-                Color: "White",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel.id,
-            },
-          ],
+          variants: clothingVariants(
+            "ARV-MSHIRT",
+            ["S", "M", "L", "XL"],
+            ["Black", "White"],
+            15000,
+            "Size"
+          ),
+          sales_channels: [{ id: defaultSalesChannel.id }],
         },
         {
-          title: "Medusa Sweatshirt",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Sweatshirts")!.id,
-          ],
+          title: "Arvida Men's Chino Shorts",
+          category_ids: [categoryId("Men")],
+          collection_id: collectionId("Men"),
           description:
-            "Reimagine the feeling of a classic sweatshirt. With our cotton sweatshirt, everyday essentials no longer have to be ordinary.",
-          handle: "sweatshirt",
-          weight: 400,
+            "Tailored chino shorts for warm days, with a clean fit and durable cotton twill.",
+          handle: "mens-chino-shorts",
+          weight: 320,
           status: ProductStatus.PUBLISHED,
           shipping_profile_id: shippingProfile.id,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/sweatshirt-vintage-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/sweatshirt-vintage-back.png",
-            },
+          images: [{ url: "/images/arvida/mens-chino-shorts.svg" }],
+          thumbnail: "/images/arvida/mens-chino-shorts.svg",
+          options: [
+            { id: optionId("Size") },
+            { title: "Color", values: ["Navy", "Sand"] },
           ],
-          options: [{ id: sizeOption.id }],
-          variants: [
-            {
-              title: "S",
-              sku: "SWEATSHIRT-S",
-              options: {
-                Size: "S",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "M",
-              sku: "SWEATSHIRT-M",
-              options: {
-                Size: "M",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "L",
-              sku: "SWEATSHIRT-L",
-              options: {
-                Size: "L",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "XL",
-              sku: "SWEATSHIRT-XL",
-              options: {
-                Size: "XL",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel.id,
-            },
-          ],
+          variants: clothingVariants(
+            "ARV-MSHORTS",
+            ["S", "M", "L", "XL"],
+            ["Navy", "Sand"],
+            18000,
+            "Size"
+          ),
+          sales_channels: [{ id: defaultSalesChannel.id }],
         },
         {
-          title: "Medusa Sweatpants",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Pants")!.id,
-          ],
+          title: "Arvida Women's Linen Dress",
+          category_ids: [categoryId("Women")],
+          collection_id: collectionId("Women"),
           description:
-            "Reimagine the feeling of classic sweatpants. With our cotton sweatpants, everyday essentials no longer have to be ordinary.",
-          handle: "sweatpants",
-          weight: 400,
+            "Airy linen dress with a relaxed silhouette, made for daytime in the heat.",
+          handle: "womens-linen-dress",
+          weight: 350,
           status: ProductStatus.PUBLISHED,
           shipping_profile_id: shippingProfile.id,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/sweatpants-gray-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/sweatpants-gray-back.png",
-            },
+          images: [{ url: "/images/arvida/womens-linen-dress.svg" }],
+          thumbnail: "/images/arvida/womens-linen-dress.svg",
+          options: [
+            { id: optionId("Size") },
+            { title: "Color", values: ["White", "Sand"] },
           ],
-          options: [{ id: sizeOption.id }],
-          variants: [
-            {
-              title: "S",
-              sku: "SWEATPANTS-S",
-              options: {
-                Size: "S",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "M",
-              sku: "SWEATPANTS-M",
-              options: {
-                Size: "M",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "L",
-              sku: "SWEATPANTS-L",
-              options: {
-                Size: "L",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "XL",
-              sku: "SWEATPANTS-XL",
-              options: {
-                Size: "XL",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel.id,
-            },
-          ],
+          variants: clothingVariants(
+            "ARV-WDRESS",
+            ["S", "M", "L", "XL"],
+            ["White", "Sand"],
+            28000,
+            "Size"
+          ),
+          sales_channels: [{ id: defaultSalesChannel.id }],
         },
         {
-          title: "Medusa Shorts",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Merch")!.id,
-          ],
+          title: "Arvida Women's Wrap Top",
+          category_ids: [categoryId("Women")],
+          collection_id: collectionId("Women"),
           description:
-            "Reimagine the feeling of classic shorts. With our cotton shorts, everyday essentials no longer have to be ordinary.",
-          handle: "shorts",
-          weight: 400,
+            "Soft wrap top that pairs with trousers or a skirt. Light enough for everyday wear.",
+          handle: "womens-wrap-top",
+          weight: 220,
           status: ProductStatus.PUBLISHED,
           shipping_profile_id: shippingProfile.id,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/shorts-vintage-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/shorts-vintage-back.png",
-            },
+          images: [{ url: "/images/arvida/womens-wrap-top.svg" }],
+          thumbnail: "/images/arvida/womens-wrap-top.svg",
+          options: [
+            { id: optionId("Size") },
+            { title: "Color", values: ["Black", "White"] },
           ],
-          options: [{ id: sizeOption.id }],
-          variants: [
-            {
-              title: "S",
-              sku: "SHORTS-S",
-              options: {
-                Size: "S",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "M",
-              sku: "SHORTS-M",
-              options: {
-                Size: "M",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "L",
-              sku: "SHORTS-L",
-              options: {
-                Size: "L",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "XL",
-              sku: "SHORTS-XL",
-              options: {
-                Size: "XL",
-              },
-              prices: [
-                {
-                  amount: 10,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 15,
-                  currency_code: "usd",
-                },
-              ],
-            },
+          variants: clothingVariants(
+            "ARV-WTOP",
+            ["S", "M", "L", "XL"],
+            ["Black", "White"],
+            16000,
+            "Size"
+          ),
+          sales_channels: [{ id: defaultSalesChannel.id }],
+        },
+        {
+          title: "Arvida Kids Cotton Tee",
+          category_ids: [categoryId("Kids")],
+          collection_id: collectionId("Kids"),
+          description:
+            "Soft cotton tee for kids, easy to wash and comfortable for school or play.",
+          handle: "kids-cotton-tee",
+          weight: 160,
+          status: ProductStatus.PUBLISHED,
+          shipping_profile_id: shippingProfile.id,
+          images: [{ url: "/images/arvida/kids-cotton-tee.svg" }],
+          thumbnail: "/images/arvida/kids-cotton-tee.svg",
+          options: [
+            { id: optionId("Kids Size") },
+            { title: "Color", values: ["Black", "White"] },
           ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel.id,
-            },
+          variants: clothingVariants(
+            "ARV-KTEE",
+            ["4", "6", "8", "10"],
+            ["Black", "White"],
+            8000,
+            "Kids Size"
+          ),
+          sales_channels: [{ id: defaultSalesChannel.id }],
+        },
+        {
+          title: "Arvida Kids Play Shorts",
+          category_ids: [categoryId("Kids")],
+          collection_id: collectionId("Kids"),
+          description:
+            "Durable shorts for kids, cut for movement and all-day comfort.",
+          handle: "kids-play-shorts",
+          weight: 180,
+          status: ProductStatus.PUBLISHED,
+          shipping_profile_id: shippingProfile.id,
+          images: [{ url: "/images/arvida/kids-play-shorts.svg" }],
+          thumbnail: "/images/arvida/kids-play-shorts.svg",
+          options: [
+            { id: optionId("Kids Size") },
+            { title: "Color", values: ["Navy", "Sand"] },
           ],
+          variants: clothingVariants(
+            "ARV-KSHORTS",
+            ["4", "6", "8", "10"],
+            ["Navy", "Sand"],
+            9000,
+            "Kids Size"
+          ),
+          sales_channels: [{ id: defaultSalesChannel.id }],
         },
       ],
     },
-  });
-  logger.info("Finished seeding product data.");
+  })
+  logger.info("Finished seeding product data.")
 
-  logger.info("Seeding inventory levels.");
+  logger.info("Seeding inventory levels.")
 
   const { data: inventoryItems } = await query.graph({
     entity: "inventory_item",
     fields: ["id"],
-  });
+  })
 
   await createInventoryLevelsWorkflow(container).run({
     input: {
@@ -835,7 +581,7 @@ export default async function initial_data_seed({
         inventory_item_id: item.id,
       })),
     },
-  });
+  })
 
-  logger.info("Finished seeding inventory levels data.");
+  logger.info("Finished seeding inventory levels data.")
 }

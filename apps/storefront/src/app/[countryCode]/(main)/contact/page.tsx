@@ -17,7 +17,8 @@ export default function ContactPage() {
       <PlaceholderNotice />
       <p>
         Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
-        customer service and include your order number.
+        customer service in Côte d&apos;Ivoire and include your order number.
+        Prices are listed in XOF (FCFA).
       </p>
     </PolicyPage>
   )

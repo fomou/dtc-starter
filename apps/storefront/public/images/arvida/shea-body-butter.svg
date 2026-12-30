@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Arvida shea body butter">
+  <rect width="800" height="1000" fill="#f4efe6"/>
+  <rect x="250" y="220" width="300" height="520" rx="36" fill="#c4a574"/>
+  <rect x="280" y="180" width="240" height="70" rx="16" fill="#8c6a3d"/>
+  <circle cx="400" cy="480" r="90" fill="#f4efe6"/>
+  <text x="400" y="492" text-anchor="middle" font-family="Georgia, serif" font-size="36" fill="#5c4324">Arvida</text>
+</svg>

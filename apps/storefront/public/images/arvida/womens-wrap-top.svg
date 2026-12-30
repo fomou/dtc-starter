@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Arvida women's wrap top">
+  <rect width="800" height="1000" fill="#f6f1f2"/>
+  <path d="M250 250 L340 210 L400 280 L460 210 L550 250 L520 360 L490 350 L510 720 L290 720 L310 350 L280 360 Z" fill="#f4f1ea"/>
+  <path d="M400 280 L340 420" stroke="#d9cfc3" stroke-width="10"/>
+  <text x="400" y="860" text-anchor="middle" font-family="Georgia, serif" font-size="36" fill="#5c5348">Arvida</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Arvida women's linen dress">
+  <rect width="800" height="1000" fill="#f7f3ec"/>
+  <path d="M310 220 H490 L530 340 L500 330 L560 780 H240 L300 330 L270 340 Z" fill="#e8dcc8"/>
+  <path d="M340 220 Q400 270 460 220" fill="none" stroke="#c4b49a" stroke-width="8"/>
+  <text x="400" y="860" text-anchor="middle" font-family="Georgia, serif" font-size="36" fill="#6b5a43">Arvida</text>
+</svg>
