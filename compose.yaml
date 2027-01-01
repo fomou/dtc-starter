@@ -53,13 +53,11 @@ services:
       MEDUSA_CREATE_ADMIN: "true"
       MEDUSA_ADMIN_EMAIL: ${MEDUSA_ADMIN_EMAIL:-admin@test.com}
       MEDUSA_ADMIN_PASSWORD: ${MEDUSA_ADMIN_PASSWORD:-supersecret}
-    env_file:
-      - path: apps/backend/.env
-        required: false
     volumes:
       - .:/server
-      - /server/node_modules
-      - /server/apps/backend/node_modules
+      - workspace-node-modules:/server/node_modules
+      - backend-node-modules:/server/apps/backend/node_modules
+      - storefront-node-modules:/server/apps/storefront/node_modules
     healthcheck:
       test:
         [
@@ -88,18 +86,19 @@ services:
       NODE_ENV: development
       MEDUSA_BACKEND_URL: http://backend:9000
       NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
-      NEXT_PUBLIC_DEFAULT_REGION: dk
+      NEXT_PUBLIC_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-ci}
       NEXT_PUBLIC_BASE_URL: http://localhost:8000
-    env_file:
-      - path: apps/storefront/.env.local
-        required: false
     volumes:
       - .:/server
-      - /server/node_modules
-      - /server/apps/backend/node_modules
-      - /server/apps/storefront/node_modules
-      - /server/apps/storefront/.next
+      - workspace-node-modules:/server/node_modules
+      - backend-node-modules:/server/apps/backend/node_modules
+      - storefront-node-modules:/server/apps/storefront/node_modules
+      - storefront-next:/server/apps/storefront/.next
     entrypoint: ["./start-storefront.sh"]
 
 volumes:
   postgres-data:
+  workspace-node-modules:
+  backend-node-modules:
+  storefront-node-modules:
+  storefront-next:

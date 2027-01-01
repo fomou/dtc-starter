@@ -142,15 +142,15 @@ pnpm dev
 
 ### Docker
 
-Docker Compose runs PostgreSQL, Redis, the Medusa backend, and the storefront. From the repo root:
+Docker Compose runs PostgreSQL, Redis, the Medusa backend, and the storefront. Compose sets the container environment, so local `.env` files are not required. From the repo root:
 
 ```bash
 pnpm docker:up
 ```
 
-The first start migrates and seeds the database, creates a local admin user (`admin@test.com` / `supersecret`), and writes the publishable API key for the storefront. Then open:
+The first start migrates and seeds the Arvida store (Côte d'Ivoire, XOF), creates a local admin user (`admin@test.com` / `supersecret`), and writes the publishable API key for the storefront. Dependency files stay in Docker volumes, not in the host `node_modules` folders. If those volumes cannot load the Medusa CLI dependencies `dotenv` and `ts-node`, the start scripts reinstall them with `pnpm install --frozen-lockfile`. Then open:
 
-- Storefront: `http://localhost:8000`
+- Storefront: `http://localhost:8000` (defaults to `/ci`)
 - Admin: `http://localhost:9000/app`
 - Backend health: `http://localhost:9000/health`
 
