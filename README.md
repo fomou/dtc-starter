@@ -142,7 +142,7 @@ pnpm dev
 
 ### Docker
 
-Docker Compose runs PostgreSQL, Redis, the Medusa backend, and the storefront. From the repo root:
+Docker Compose runs PostgreSQL, Redis, the Medusa backend, and the storefront. Compose sets the container environment, so local `.env` files are not required. From the repo root:
 
 ```bash
 pnpm docker:up
