@@ -10,7 +10,7 @@ RUN apt-get update \
   && corepack enable \
   && corepack prepare pnpm@10.11.1 --activate
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json .npmrc ./
 COPY apps/backend/package.json ./apps/backend/
 COPY apps/storefront/package.json ./apps/storefront/
 
@@ -18,7 +18,7 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 
-RUN chmod +x /server/start.sh /server/start-storefront.sh
+RUN chmod +x /server/start.sh /server/start-storefront.sh /server/docker/ensure-modules.sh
 
 EXPOSE 9000 5173 8000
 

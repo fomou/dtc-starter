@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 
+cd /server
+sh /server/docker/ensure-modules.sh
+
 cd /server/apps/storefront
 
 echo "Waiting for the Medusa backend..."

@@ -55,8 +55,9 @@ services:
       MEDUSA_ADMIN_PASSWORD: ${MEDUSA_ADMIN_PASSWORD:-supersecret}
     volumes:
       - .:/server
-      - /server/node_modules
-      - /server/apps/backend/node_modules
+      - workspace-node-modules:/server/node_modules
+      - backend-node-modules:/server/apps/backend/node_modules
+      - storefront-node-modules:/server/apps/storefront/node_modules
     healthcheck:
       test:
         [
@@ -89,11 +90,15 @@ services:
       NEXT_PUBLIC_BASE_URL: http://localhost:8000
     volumes:
       - .:/server
-      - /server/node_modules
-      - /server/apps/backend/node_modules
-      - /server/apps/storefront/node_modules
-      - /server/apps/storefront/.next
+      - workspace-node-modules:/server/node_modules
+      - backend-node-modules:/server/apps/backend/node_modules
+      - storefront-node-modules:/server/apps/storefront/node_modules
+      - storefront-next:/server/apps/storefront/.next
     entrypoint: ["./start-storefront.sh"]
 
 volumes:
   postgres-data:
+  workspace-node-modules:
+  backend-node-modules:
+  storefront-node-modules:
+  storefront-next:
