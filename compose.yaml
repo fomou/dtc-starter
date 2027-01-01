@@ -88,7 +88,7 @@ services:
       NODE_ENV: development
       MEDUSA_BACKEND_URL: http://backend:9000
       NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
-      NEXT_PUBLIC_DEFAULT_REGION: dk
+      NEXT_PUBLIC_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-ci}
       NEXT_PUBLIC_BASE_URL: http://localhost:8000
     env_file:
       - path: apps/storefront/.env.local
